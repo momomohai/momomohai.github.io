@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>赣野寻踪 - 我的图鉴徽章</title>
+    <style>
+        body { font-family: 'PingFang SC', 'Microsoft YaHei', sans-serif; background-color: #f0f4f0; margin: 0; padding: 20px; color: #333; }
+        h1 { text-align: center; color: #2e7d32; font-size: 24px; margin-bottom: 5px; }
+        .intro { text-align: center; color: #666; margin-bottom: 30px; font-size: 14px; }
+        .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)); gap: 15px; max-width: 1000px; margin: 0 auto; }
+        
+        .badge-card { background: #fff; border-radius: 12px; padding: 15px 10px; text-align: center; box-shadow: 0 2px 10px rgba(0,0,0,0.06); transition: transform 0.3s; }
+        .badge-card:hover { transform: translateY(-3px); }
+        
+        /* 徽章底图样式（没有图片时自动生成） */
+        .badge-icon { 
+            width: 80px; height: 80px; border-radius: 50%; margin: 0 auto; 
+            display: flex; align-items: center; justify-content: center;
+            font-size: 16px; font-weight: bold; color: #fff; text-align: center; padding: 5px; box-sizing: border-box;
+            background-size: cover; background-position: center;
+            filter: brightness(0.2) grayscale(1); /* 默认暗色 */
+            transition: all 0.6s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+        
+        /* 点亮后的状态 */
+        .badge-icon.lit { filter: brightness(1) grayscale(0); transform: scale(1.1); box-shadow: 0 0 15px rgba(255, 215, 0, 0.6); }
+        
+        .badge-name { font-size: 13px; margin-top: 12px; font-weight: bold; color: #777; }
+        .badge-name.lit { color: #1b5e20; }
+        
+        .badge-status { font-size: 11px; margin-top: 5px; color: #bbb; padding: 2px 8px; border-radius: 10px; background: #f5f5f5; display: inline-block;}
+        
+        /* 不同类型点亮后的颜色 */
+        .badge-status.lit.risk { color: #fff; background: #d32f2f; }
+        .badge-status.lit.protect { color: #fff; background: #f57c00; }
+        .badge-status.lit.normal { color: #fff; background: #388e3c; }
+        
+    </style>
+</head>
+<body>
+
+    <h1>🌿 赣野寻踪 · 生态图鉴</h1>
+    <p class="intro">探索江西生物多样性，点亮属于你的自然徽章</p>
+
+    <div class="grid" id="badgeGrid">
+        <!-- 徽章由下面的脚本自动生成 -->
+    </div>
+
+    <script>
+        // 【核心数据】为你整理好的95个物种（包含名称、序号、类型）
+        const speciesData = [
+            { id: "1", name: "致命鹅膏", type: "risk" }, { id: "2", name: "灰花纹鹅膏", type: "risk" }, { id: "3", name: "亚稀褶红菇", type: "risk" }, { id: "4", name: "大青褶伞", type: "risk" }, { id: "5", name: "毒蝇鹅膏", type: "risk" },
+            { id: "6", name: "黄盖鹅膏", type: "risk" }, { id: "7", name: "欧氏鹅膏", type: "risk" }, { id: "8", name: "簇生黄韧伞", type: "risk" }, { id: "9", name: "毛头鬼伞", type: "risk" }, { id: "10", name: "铅绿褶菇", type: "risk" },
+            { id: "11", name: "毒芹", type: "risk" }, { id: "12", name: "钩吻", type: "risk" }, { id: "13", name: "曼陀罗", type: "risk" }, { id: "14", name: "垂序商陆", type: "risk" }, { id: "15", name: "乌头", type: "risk" },
+            { id: "16", name: "夹竹桃", type: "risk" }, { id: "17", name: "商陆", type: "risk" }, { id: "18", name: "雷公藤", type: "risk" }, { id: "19", name: "博落回", type: "risk" }, { id: "20", name: "马钱子", type: "risk" },
+            { id: "21", name: "福寿螺", type: "risk" }, { id: "22", name: "加拿大一枝黄花", type: "risk" }, { id: "23", name: "凤眼莲", type: "risk" }, { id: "24", name: "红火蚁", type: "risk" }, { id: "25", name: "喜旱莲子草", type: "risk" },
+            { id: "26", name: "豚草", type: "risk" }, { id: "27", name: "大薸", type: "risk" }, { id: "28", name: "克氏原螯虾", type: "risk" }, { id: "29", name: "美国白蛾", type: "risk" }, { id: "30", name: "薇甘菊", type: "risk" },
+            { id: "31", name: "白颈长尾雉", type: "protect" }, { id: "32", name: "蓝冠噪鹛", type: "protect" }, { id: "33", name: "白鹤", type: "protect" }, { id: "34", name: "东方白鹳", type: "protect" }, { id: "35", name: "中华秋沙鸭", type: "protect" },
+            { id: "36", name: "黄腹角雉", type: "protect" }, { id: "37", name: "中华穿山甲", type: "protect" }, { id: "38", name: "云豹", type: "protect" }, { id: "39", name: "豹", type: "protect" }, { id: "40", name: "黑麂", type: "protect" },
+            { id: "41", name: "梅花鹿", type: "protect" }, { id: "42", name: "金斑喙凤蝶", type: "protect" }, { id: "43", name: "白枕鹤", type: "protect" }, { id: "44", name: "白头鹤", type: "protect" }, { id: "45", name: "白鹈鹕", type: "protect" },
+            { id: "46", name: "中华鲟", type: "protect" }, { id: "47", name: "白鹇", type: "protect" }, { id: "48", name: "鸳鸯", type: "protect" }, { id: "49", name: "红嘴相思鸟", type: "protect" }, { id: "50", name: "画眉", type: "protect" },
+            { id: "51", name: "中国大鲵", type: "protect" }, { id: "52", name: "虎纹蛙", type: "protect" }, { id: "53", name: "棘胸蛙", type: "protect" }, { id: "54", name: "猕猴", type: "protect" }, { id: "55", name: "阳彩臂金龟", type: "protect" },
+            { id: "56", name: "蛇雕", type: "protect" }, { id: "57", name: "小天鹅", type: "protect" }, { id: "58", name: "灰鹤", type: "protect" }, { id: "59", name: "草鸮", type: "protect" }, { id: "60", name: "领角鸮", type: "protect" },
+            { id: "61", name: "豹猫", type: "protect" }, { id: "62", name: "南方红豆杉", type: "protect" }, { id: "63", name: "银杏", type: "protect" }, { id: "64", name: "水杉", type: "protect" }, { id: "65", name: "伯乐树", type: "protect" },
+            { id: "66", name: "香果树", type: "protect" }, { id: "67", name: "闽楠", type: "protect" }, { id: "68", name: "浙江楠", type: "protect" }, { id: "69", name: "金钱松", type: "protect" }, { id: "70", name: "鹅掌楸", type: "protect" },
+            { id: "71", name: "榉树", type: "protect" }, { id: "72", name: "野大豆", type: "protect" }, { id: "73", name: "莲", type: "protect" }, { id: "74", name: "樟树", type: "protect" }, { id: "75", name: "花榈木", type: "protect" },
+            { id: "76", name: "喜树", type: "protect" }, { id: "77", name: "樟树（栽培）", type: "normal" }, { id: "78", name: "桃", type: "normal" }, { id: "79", name: "桂花", type: "normal" }, { id: "80", name: "油菜", type: "normal" },
+            { id: "81", name: "覆盆子", type: "normal" }, { id: "82", name: "蛇莓", type: "normal" }, { id: "83", name: "杨梅", type: "normal" }, { id: "84", name: "蕨", type: "normal" }, { id: "85", name: "毛竹", type: "normal" },
+            { id: "86", name: "白鹭", type: "normal" }, { id: "87", name: "杜鹃", type: "normal" }, { id: "88", name: "油茶", type: "normal" }, { id: "89", name: "荷花", type: "normal" }, { id: "90", name: "柿", type: "normal" },
+            { id: "91", name: "枇杷", type: "normal" }, { id: "92", name: "荠菜", type: "normal" }, { id: "93", name: "车前", type: "normal" }, { id: "94", name: "蒲公英", type: "normal" }, { id: "95", name: "紫云英", type: "normal" }
+        ];
+
+        // 1. 动态生成所有徽章
+        const grid = document.getElementById('badgeGrid');
+        speciesData.forEach(sp => {
+            // 根据类型给未点亮的底图设置不同颜色，点亮后恢复高亮
+            let bgColor = sp.type === 'risk' ? '#d32f2f' : (sp.type === 'protect' ? '#f57c00' : '#388e3c');
+            
+            grid.innerHTML += `
+                <div class="badge-card" data-id="${sp.id}">
+                    <!-- 如果有真实的图片，代码会自动尝试加载图片，如果没有，就显示颜色+文字底图 -->
+                    <div class="badge-icon" style="background-color: ${bgColor}; background-image: url('${sp.id}.png');">
+                        <span style="text-shadow: 1px 1px 2px rgba(0,0,0,0.5);">${sp.name}</span>
+                    </div>
+                    <div class="badge-name">${sp.name}</div>
+                    <div class="badge-status ${sp.type}">未拥有</div>
+                </div>
+            `;
+        });
+
+        // 2. 获取网址里的 ?unlock= 参数
+        const urlParams = new URLSearchParams(window.location.search);
+        const unlockId = urlParams.get('unlock');
+
+        // 3. 从浏览器本地读取已拥有的记录
+        let ownedBadges = JSON.parse(localStorage.getItem('ganye_owned_badges') || '[]');
+
+        // 4. 如果有新传入的ID且不在记录里，加进去
+        if (unlockId && !ownedBadges.includes(unlockId)) {
+            ownedBadges.push(unlockId);
+            localStorage.setItem('ganye_owned_badges', JSON.stringify(ownedBadges));
+            
+            // 如果是通过链接第一次点亮，加个小动画效果（可选）
+            setTimeout(() => alert(`🎉 恭喜！成功点亮【${speciesData.find(s => s.id === unlockId)?.name || '新物种'}】徽章！`), 500);
+        }
+
+        // 5. 渲染所有已点亮的徽章
+        ownedBadges.forEach(id => {
+            const card = document.querySelector(`.badge-card[data-id="${id}"]`);
+            if (card) {
+                card.querySelector('.badge-icon').classList.add('lit');
+                const status = card.querySelector('.badge-status');
+                status.textContent = '已拥有';
+                status.classList.add('lit');
+                card.querySelector('.badge-name').classList.add('lit');
+            }
+        });
+    </script>
+</body>
+</html>
